@@ -44,7 +44,8 @@ when@prod:
     doctrine:
         dbal:
             options:
-                1002: "SET time_zone = '+00:00'"
+                # Same SQL behaviour as the local MariaDB (no ONLY_FULL_GROUP_BY).
+                1002: "SET time_zone = '+00:00', sql_mode = (SELECT REPLACE(@@sql_mode, 'ONLY_FULL_GROUP_BY', ''))"
                 # PDO::MYSQL_ATTR_SSL_CA: hosted MySQL (TiDB Cloud) requires TLS.
                 1009: '%env(default:default_ssl_ca:MYSQL_SSL_CA)%'
         orm:
