@@ -9,7 +9,15 @@ services:
         value: prod
       - key: APP_SECRET
         generateValue: true
-      - key: DATABASE_URL
-        sync: false
       - key: DEFAULT_URI
-        sync: false
+        value: https://esport-tn.onrender.com
+      - key: DB_HOST
+        value: gateway01.us-east-1.prod.aws.tidbcloud.com
+      - key: DB_USERNAME
+        value: 2GhDLRSJySVzFVt.root
+      # Same TiDB password as the Moody API: read from that service, never stored here.
+      - key: DB_PASSWORD
+        fromService:
+          type: web
+          name: moody-api
+          envVarKey: DB_PASSWORD

@@ -20,4 +20,5 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-script
 
 EXPOSE 10000
 # Render sets $PORT; default 10000.
-CMD php bin/console cache:warmup && php -S 0.0.0.0:${PORT:-10000} -t public
+CMD if [ -z "$DATABASE_URL" ] || echo "$DATABASE_URL" | grep -q 127.0.0.1; then export DATABASE_URL="mysql://${DB_USERNAME}:${DB_PASSWORD}@${DB_HOST}:4000/esport?serverVersion=8.0.11&charset=utf8mb4"; fi; \
+    php bin/console cache:warmup && php -S 0.0.0.0:${PORT:-10000} -t public
