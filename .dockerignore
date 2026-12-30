@@ -1,0 +1,6 @@
+.git
+var/cache
+var/log
+var/*.sql
+.env.local
+.env.*.local

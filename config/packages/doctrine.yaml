@@ -31,6 +31,9 @@ doctrine:
             string_functions:
                 DATE_FORMAT: DoctrineExtensions\Query\Mysql\DateFormat
 
+parameters:
+    default_ssl_ca: '/etc/ssl/certs/ca-certificates.crt'
+
 when@test:
     doctrine:
         dbal:
@@ -39,6 +42,11 @@ when@test:
 
 when@prod:
     doctrine:
+        dbal:
+            options:
+                1002: "SET time_zone = '+00:00'"
+                # PDO::MYSQL_ATTR_SSL_CA: hosted MySQL (TiDB Cloud) requires TLS.
+                1009: '%env(default:default_ssl_ca:MYSQL_SSL_CA)%'
         orm:
             auto_generate_proxy_classes: false
             proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'

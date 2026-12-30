@@ -1,24 +1,23 @@
 FROM php:8.2-cli
 
-# Installer dépendances système
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    libzip-dev \
-    && docker-php-ext-install zip pdo pdo_mysql
+# System packages and PHP extensions
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git unzip libzip-dev libicu-dev ca-certificates \
+    && docker-php-ext-install zip pdo pdo_mysql intl \
+    && rm -rf /var/lib/apt/lists/*
 
-# Installer Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Copier le projet
 WORKDIR /app
 COPY . .
 
-# Installer les dépendances
-RUN composer install --no-dev --optimize-autoloader
+ENV APP_ENV=prod APP_DEBUG=0
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts \
+    && php bin/console importmap:install \
+    && php bin/console asset-map:compile \
+    && php bin/console cache:clear --no-warmup \
+    && chmod -R 777 var public/uploads
 
-# Exposer le port
 EXPOSE 10000
-
-# Lancer Symfony
-CMD php -S 0.0.0.0:10000 -t public
+# Render sets $PORT; default 10000.
+CMD php bin/console cache:warmup && php -S 0.0.0.0:${PORT:-10000} -t public
