@@ -2,8 +2,8 @@ FROM php:8.2-cli
 
 # System packages and PHP extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libzip-dev libicu-dev ca-certificates \
-    && docker-php-ext-install zip pdo pdo_mysql intl \
+    git unzip libzip-dev libicu-dev libxslt1-dev ca-certificates \
+    && docker-php-ext-install zip pdo pdo_mysql intl xsl \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
